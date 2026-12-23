@@ -3,7 +3,7 @@
 #   sudo systemctl daemon-reload && sudo systemctl enable --now personal-agent
 [Unit]
 Description=Personal Agent (docker compose)
-Documentation=https://github.com/SupWhale/CodeAgent-Emma/blob/main/docs/guides/personal-agent-deployment.md
+Documentation=https://github.com/SupWhale/Agent_Emma/blob/main/docs/guides/personal-agent-deployment.md
 Requires=docker.service
 Wants=network-online.target tailscaled.service
 After=docker.service network-online.target tailscaled.service

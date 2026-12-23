@@ -135,10 +135,10 @@ Host github.com
 EOF
 chmod 600 ~/.ssh/config
 ssh-keyscan github.com >> ~/.ssh/known_hosts      # GitHub 문서의 SSH 지문과 대조 권장
-git clone git@github.com:SupWhale/CodeAgent-Emma.git /opt/personal-agent
+git clone git@github.com:SupWhale/Agent_Emma.git /opt/personal-agent
 ```
 
-- 이미 https로 받아 둔 서버는 `git -C /opt/personal-agent remote set-url origin git@github.com:SupWhale/CodeAgent-Emma.git` 후 `git fetch origin`으로 확인합니다.
+- 이미 https로 받아 둔 서버는 `git -C /opt/personal-agent remote set-url origin git@github.com:SupWhale/Agent_Emma.git` 후 `git fetch origin`으로 확인합니다.
 
 - 처음에는 `main`을 받습니다. `production` 브랜치는 7장(첫 배포)에서 만듭니다. (먼저 만들면 secrets가 없어 자동 배포가 실패함)
 - 경로는 `/opt/personal-agent`로 고정합니다. `scripts/deploy.sh`가 이 경로와 Docker 네트워크 이름 `personal-agent_default`(디렉터리 이름에서 결정)를 전제로 합니다.
@@ -359,7 +359,7 @@ ssh-keyscan <DEPLOY_HOST>     # 예: ssh-keyscan myserver
 
 ## 4. GitHub 설정
 
-저장소: https://github.com/SupWhale/CodeAgent-Emma → **Settings**
+저장소: https://github.com/SupWhale/Agent_Emma → **Settings**
 
 ### 4.1 Environment와 secrets
 

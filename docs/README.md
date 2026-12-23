@@ -44,7 +44,6 @@
 | [cli-auto-update-design.md](design/cli-auto-update-design.md) | `pa`를 서버에서 설치하고 백그라운드로 자동 업데이트 | 2026-11-19 |
 | [desktop-app-design.md](design/desktop-app-design.md) | Windows 데스크톱 앱(Electron): 폴더를 열고 창에서 대화·승인, 서버에서 설치·자동 업데이트 | 2026-11-24 (1단계) |
 
-
 ## feedback — 운영 피드백
 
 | 문서 | 내용 |
