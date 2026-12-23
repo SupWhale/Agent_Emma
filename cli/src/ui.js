@@ -240,8 +240,9 @@ export class TerminalUi {
   }
 
   header({ workspace, chatId, mode }) {
-    this.print(this.#paint('1', `personal-agent · ${workspace} · chat ${chatId}`) + `  ${this.#modeLabel(mode)}`);
-    this.print(this.#paint('2', 'Enter 전송 · Shift+Tab 승인 모드 전환 · Ctrl+C 취소 · /help'));
+    // print는 ESC까지 지우므로, 받은 값만 지우고 칠한 줄은 그대로 쓴다
+    this.#write(`${this.#paint('1', `personal-agent · ${sanitize(workspace)} · chat ${sanitize(chatId)}`)}  ${this.#modeLabel(mode)}\n`);
+    this.#write(`${this.#paint('2', 'Enter 전송 · Shift+Tab 승인 모드 전환 · Ctrl+C 취소 · /help')}\n`);
   }
 
   #modeLabel(mode) {
@@ -365,7 +366,7 @@ export class TerminalUi {
     const how = approval === 'local'
       ? this.#paint('32', '승인: 이 터미널에서 직접 승인')
       : this.#paint('33', '승인: 작업을 맡긴 에이전트가 승인한 위험 작업만 실행');
-    this.print(this.#paint('1', `엠마 작업 호스트 · ${name} · ${root}`));
+    this.#write(`${this.#paint('1', `엠마 작업 호스트 · ${sanitize(name)} · ${sanitize(root)}`)}\n`);
     this.#write(`${how}\n`);
     this.print(`도구: ${tools.join(', ')}`);
     this.#write(this.#paint('2', `다른 에이전트가 run_task의 client에 "${sanitize(name)}"를 넣으면 이 폴더에서 작업합니다. 종료: Ctrl+C\n\n`));

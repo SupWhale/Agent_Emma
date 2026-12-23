@@ -4,8 +4,8 @@ import { toHttpBase, toWebSocketUrl } from '../src/config.js';
 import { PassThrough, Writable } from 'node:stream';
 import { TerminalUi, factLines, sanitize, summarizeResult, summarizeToolErrors, useColor } from '../src/ui.js';
 
-/** 터미널처럼 동작하는 입출력으로 만든 TerminalUi와 출력 기록. 색상은 끈다. */
-function ttyUi() {
+/** 터미널처럼 동작하는 입출력으로 만든 TerminalUi와 출력 기록. 색상은 기본으로 끈다. */
+function ttyUi(env = { NO_COLOR: '' }) {
   const stdin = new PassThrough();
   stdin.isTTY = true;
   stdin.setRawMode = () => {};
@@ -13,7 +13,7 @@ function ttyUi() {
   const stdout = new Writable({ write(chunk, enc, cb) { written += chunk.toString(); cb(); } });
   stdout.isTTY = true;
   stdout.columns = 80;
-  const ui = new TerminalUi({ stdin, stdout, env: { NO_COLOR: '' } });
+  const ui = new TerminalUi({ stdin, stdout, env });
   return { ui, out: () => written, close: () => { ui.rl.close(); } };
 }
 
@@ -107,6 +107,16 @@ test('실시간 답변: 상태 줄에 detail을 붙여 표시', () => {
   assert.equal(ui.statusText, '도구 실행 중');
   ui.stopStatus();
   close();
+});
+
+test('머리말·작업 호스트 시작 화면: 색을 켜면 ESC로 칠하고, 폴더 이름의 제어 문자만 지움', () => {
+  const { ui, out, close } = ttyUi({});
+  ui.header({ workspace: 'cart\x1b[31m-demo', chatId: 185, mode: 'ask' });
+  ui.hostBanner({ name: 'pc-cart', root: '/work/cart', approval: 'local', tools: ['file_read'] });
+  close();
+  assert.match(out(), /\x1b\[1mpersonal-agent · cart\[31m-demo · chat 185\x1b\[0m {2}\x1b\[32m승인: 매번 물어보기\x1b\[0m\n/);
+  assert.match(out(), /\x1b\[2mEnter 전송 · Shift\+Tab 승인 모드 전환 · Ctrl\+C 취소 · \/help\x1b\[0m\n/);
+  assert.match(out(), /\x1b\[1m엠마 작업 호스트 · pc-cart · \/work\/cart\x1b\[0m\n/);
 });
 
 test('요청 없이 온 알림: 본문', () => {
