@@ -4,6 +4,10 @@
 웹·터미널·데스크톱 앱에서 대화하면 엠마가 파일을 읽고 고치고 명령을 실행하고, Claude Code 같은 다른 AI 에이전트에게서는 MCP로 작업을 받습니다.
 모델(Gemma 4 26B A4B)도 llama.cpp로 같은 서버에서 돌리므로 외부 LLM API 없이 동작합니다.
 
+![웹 채팅에서 엠마에게 파일을 만들고 고치게 한 대화](docs/images/web-chat.png)
+
+<sub>웹 채팅에서 파일을 만들고 고치게 한 실제 대화입니다. 답 아래의 ✎ 줄은 모델의 말이 아니라 서버가 기록한 실제 변경입니다.</sub>
+
 ## 주요 기능
 
 - **여러 클라이언트, 하나의 서버**: 웹, 터미널 CLI `pa`, Windows 데스크톱 앱이 같은 WebSocket 프로토콜로 서버에 붙습니다. 대화는 모두 서버에 저장됩니다.
@@ -46,8 +50,12 @@ flowchart LR
 **모델의 말보다 실행 기록을 믿습니다.**
 운영해 보니 로컬 모델은 고쳤다고 말만 하거나, 할 일만 말하고 멈추거나, 코드를 파일 대신 답에 적는 일이 있었습니다. 루프가 이런 답을 감지해 다시 묻고(`ChangeClaimDetector`, `NextActionDetector`, `CodeAnswerDetector`), 모든 답에 실제로 실행한 도구·변경·실패를 붙입니다. MCP 작업 결과에도 실행한 명령과 `exit_code`가 담겨, 맡긴 에이전트가 보고를 검증할 수 있습니다.
 
-**금지 명령은 실행하는 쪽이 판정합니다.**
-`shell_exec`는 PC의 `pa`가, `ssh_exec`는 서버가 판정합니다. 실행해도 실패할 작업(없는 `old_str`, PowerShell 구문 오류)은 승인을 묻기 전에 걸러 돌려주고, 승인을 기다린 시간은 요청 제한 시간에서 뺍니다(`RequestClocks`). → [승인 안전장치 설계](docs/design/approval-safety-design.md)
+**승인 전에 서버가 먼저 확인합니다.**
+실행해도 실패할 작업(없는 `old_str`, PowerShell 구문 오류)은 승인을 묻기 전에 걸러 돌려주고, 검토할 점(위험한 명령, 통째로 덮어쓰는 파일 등)은 승인 창에 경고로 붙입니다. 금지 명령은 실제로 실행하는 쪽이 판정하고(`shell_exec`는 PC의 `pa`, `ssh_exec`는 서버), 승인을 기다린 시간은 요청 제한 시간에서 뺍니다(`RequestClocks`). → [승인 안전장치 설계](docs/design/approval-safety-design.md)
+
+![기존 파일을 통째로 덮어쓰려는 file_write에 경고가 붙은 승인 창](docs/images/web-approval.png)
+
+<sub>앞의 대화 두 번째 요청에서 엠마가 파일 전체를 다시 쓰려 하자, 서버가 "일부만 바꾸는 것이면 file_edit가 맞습니다"라는 경고를 승인 창에 붙였습니다.</sub>
 
 **재시작해도 작업이 이어집니다.**
 MCP 작업의 상태와 대기 목록은 Redis에 둡니다. 동시 실행 한도를 넘는 작업은 기다렸다 실행하고, 서버가 다시 뜨면 대기 중이던 작업을 이어 실행합니다. 같은 `idempotency_key`로 다시 보낸 요청은 한 번만 실행합니다. → [루프 보강 설계](docs/design/loop-control-design.md)
