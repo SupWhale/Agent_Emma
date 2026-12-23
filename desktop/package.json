@@ -1,0 +1,27 @@
+{
+  "name": "emma-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "엠마(Emma) Windows 데스크톱 앱: 폴더를 열고 창에서 대화·승인 (docs/design/desktop-app-design.md)",
+  "main": "app/main.js",
+  "type": "module",
+  "scripts": {
+    "prestart": "node scripts/copy-cli.mjs",
+    "start": "electron .",
+    "pretest": "node scripts/copy-cli.mjs",
+    "test": "node --test",
+    "predist": "node scripts/copy-cli.mjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.18.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}

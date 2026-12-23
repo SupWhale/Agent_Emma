@@ -1,0 +1,20 @@
+# 서버 부팅 시 personal-agent 컨테이너를 올린다. 설치는 배포 가이드 2.8 참고.
+#   sudo cp /opt/personal-agent/scripts/systemd/personal-agent.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now personal-agent
+[Unit]
+Description=Personal Agent (docker compose)
+Documentation=https://github.com/SupWhale/CodeAgent-Emma/blob/main/docs/guides/personal-agent-deployment.md
+Requires=docker.service
+Wants=network-online.target tailscaled.service
+After=docker.service network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=deploy
+WorkingDirectory=/opt/personal-agent
+ExecStart=/opt/personal-agent/scripts/boot-start.sh
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

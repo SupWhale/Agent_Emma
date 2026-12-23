@@ -1,0 +1,107 @@
+[
+  {
+    "name": "작은 파일 전체",
+    "content": "a\nb\n",
+    "budget": 100,
+    "text": "a\nb\n",
+    "full": true
+  },
+  {
+    "name": "끝 줄바꿈 없음",
+    "content": "a\nb",
+    "budget": 100,
+    "text": "a\nb",
+    "full": true
+  },
+  {
+    "name": "한도에서 끊김",
+    "content": "aaaa\nbbbb\ncccc\n",
+    "budget": 9,
+    "text": "aaaa\nbbbb\n[전체 3줄 중 1~2줄입니다. 이어서 읽으려면 offset_line: 3]",
+    "full": false
+  },
+  {
+    "name": "범위",
+    "content": "aaaa\nbbbb\ncccc\n",
+    "offset": 2,
+    "limit": 1,
+    "budget": 100,
+    "text": "bbbb\n[전체 3줄 중 2~2줄입니다. 이어서 읽으려면 offset_line: 3]",
+    "full": false
+  },
+  {
+    "name": "파일 끝까지",
+    "content": "aaaa\nbbbb\ncccc\n",
+    "offset": 3,
+    "budget": 100,
+    "text": "cccc\n[전체 3줄 중 3~3줄입니다(파일 끝)]",
+    "full": false
+  },
+  {
+    "name": "긴 첫 줄",
+    "content": "0123456789\nx\n",
+    "budget": 4,
+    "text": "0123\n[전체 2줄 중 1번째 줄의 앞 4자입니다(줄이 너무 깁니다). 다음 줄은 offset_line: 2]",
+    "full": false
+  },
+  {
+    "name": "긴 마지막 줄",
+    "content": "0123456789",
+    "budget": 4,
+    "text": "0123\n[전체 1줄 중 1번째 줄의 앞 4자입니다(줄이 너무 깁니다, 파일 끝)]",
+    "full": false
+  },
+  {
+    "name": "시작이 끝 다음",
+    "content": "a\n",
+    "offset": 5,
+    "budget": 100,
+    "text": "[전체 1줄이라 offset_line 5에는 내용이 없습니다]",
+    "full": false
+  },
+  {
+    "name": "CRLF",
+    "content": "a\r\nb\r\n",
+    "budget": 100,
+    "text": "a\nb\n",
+    "full": true
+  },
+  {
+    "name": "빈 파일",
+    "content": "",
+    "budget": 100,
+    "text": "",
+    "full": true
+  },
+  {
+    "name": "범위가 전체",
+    "content": "a\nb\n",
+    "offset": 1,
+    "limit": 5,
+    "budget": 100,
+    "text": "a\nb\n",
+    "full": true
+  },
+  {
+    "name": "한글",
+    "content": "가나다\n라마\n",
+    "budget": 5,
+    "text": "가나다\n[전체 2줄 중 1~1줄입니다. 이어서 읽으려면 offset_line: 2]",
+    "full": false
+  },
+  {
+    "name": "빈 줄",
+    "content": "a\n\n\nb\n",
+    "budget": 100,
+    "text": "a\n\n\nb\n",
+    "full": true
+  },
+  {
+    "name": "범위 시작의 긴 줄",
+    "content": "a\n0123456789\nb\n",
+    "offset": 2,
+    "budget": 4,
+    "text": "0123\n[전체 3줄 중 2번째 줄의 앞 4자입니다(줄이 너무 깁니다). 다음 줄은 offset_line: 3]",
+    "full": false
+  }
+]

@@ -1,0 +1,28 @@
+agent:
+  auth:
+    token: test-token
+  tools:
+    workspace-root: ${java.io.tmpdir}/agent-test-workspace
+  workers:
+    # 테스트 전용 worker (짧은 타임아웃, 가짜 도구)
+    "[worker_test]":
+      description: "테스트용 하위 에이전트"
+      system-prompt: classpath:prompts/worker-file.md
+      tools: [fake_tool]
+      max-steps: 3
+      timeout: 1s
+  client-tools:
+    response-grace: 1s
+    approval-timeout: 3s
+    file-timeout: 1s
+    search-timeout: 2s
+    shell-timeout: 2s
+  mcp:
+    token: mcp-test-token
+    allowed-origins: [http://allowed.example]
+    auto-approve-tools: [fake_auto]
+    approval-timeout: 2s
+    task-timeout: 20s
+    max-concurrent-tasks: 1
+    max-queued-tasks: 2
+    default-wait: 5s

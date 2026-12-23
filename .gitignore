@@ -1,0 +1,26 @@
+# 로컬 전용 데이터와 비밀값
+models/*
+!models/.gitkeep
+workspace/*
+!workspace/.gitkeep
+logs/*
+!logs/.gitkeep
+secrets/*
+!secrets/ssh/
+secrets/ssh/*
+!secrets/ssh/.gitkeep
+.env
+
+# 배포 때 만드는 CLI 묶음 (scripts/pack-cli.sh)과 데스크톱 앱 설치 파일 (Actions가 올림)
+dist/
+
+# 데스크톱 앱: 의존성, cli/src 복사본(scripts/copy-cli.mjs), 설치 파일 빌드 결과
+desktop/node_modules/
+desktop/app/cli/
+desktop/release/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store

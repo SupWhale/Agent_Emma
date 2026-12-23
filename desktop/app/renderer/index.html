@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'">
+<title>Emma</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="login" class="screen center" hidden>
+  <div class="panel">
+    <h1>Emma</h1>
+    <p class="sub">엠마 서버에 연결합니다. <code>pa</code>와 같은 설정을 쓰므로 <code>pa login</code>을 했으면 그대로 연결됩니다.</p>
+    <label>서버 주소
+      <input id="login-server" placeholder="100.x.x.x:8088" autocomplete="off" spellcheck="false">
+    </label>
+    <label>액세스 토큰 <span id="login-token-hint" class="hint"></span>
+      <input id="login-token" type="password" placeholder="서버 .env의 AGENT_ACCESS_TOKEN" autocomplete="off">
+    </label>
+    <p id="login-message" class="message" hidden></p>
+    <div class="row">
+      <button id="login-save" class="primary">연결 확인 후 저장</button>
+      <button id="login-back" hidden>돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="screen center" hidden>
+  <div class="panel">
+    <h1>Emma</h1>
+    <p class="sub">폴더를 열면 엠마가 그 폴더에서 파일을 읽고 고치고 명령을 실행합니다. 위험한 작업은 승인을 묻습니다.</p>
+    <button id="start-open" class="primary">폴더 열기…</button>
+    <h2>최근 폴더</h2>
+    <ul id="recent" class="recent"></ul>
+    <p id="start-message" class="message" hidden></p>
+    <p class="sub small">서버: <span id="start-server"></span> · <button id="start-login" class="link">서버 연결 설정</button></p>
+  </div>
+</section>
+
+<section id="workspace" class="screen" hidden>
+  <aside id="sidebar">
+    <button id="new-chat" class="primary">+ 새 대화</button>
+    <div id="chat-scope" class="scope">이 폴더</div>
+    <ul id="chats" class="chats"></ul>
+    <div class="side-actions">
+      <button id="scope-toggle" class="link">모든 폴더 보기</button>
+      <input id="chat-search" type="search" placeholder="대화 찾기 (Enter)" spellcheck="false">
+    </div>
+  </aside>
+  <main id="main">
+    <header id="topbar">
+      <div id="title"></div>
+      <div id="mode" class="mode" role="radiogroup" aria-label="승인 모드" title="Shift+Tab으로 바꾸기">
+        <span class="mode-label">승인</span>
+        <button data-mode="ask" role="radio">매번 묻기</button>
+        <button data-mode="auto" role="radio">자동 허가</button>
+      </div>
+    </header>
+    <div id="band" class="band" hidden>서버 연결이 끊겼습니다 <button id="reconnect">다시 연결</button></div>
+    <div id="messages" tabindex="-1"></div>
+    <footer id="composer">
+      <textarea id="input" rows="3" placeholder="메시지 입력 (Enter 보내기, Shift+Enter 줄바꿈)" spellcheck="false"></textarea>
+      <button id="send" class="primary">보내기</button>
+    </footer>
+  </main>
+</section>
+
+<div id="statusbar">
+  <span id="status-left"></span>
+  <span id="status-right"></span>
+</div>
+<script src="markdown.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

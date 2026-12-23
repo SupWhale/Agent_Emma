@@ -1,0 +1,130 @@
+[
+  {
+    "name": "정확히 1곳",
+    "text": "a = 1\nb = 2\n",
+    "old_str": "b = 2",
+    "new_str": "b = 3",
+    "updated": "a = 1\nb = 3\n",
+    "line": 2,
+    "mode": "exact"
+  },
+  {
+    "name": "정확히 2곳이면 실패",
+    "text": "x\nx\n",
+    "old_str": "x",
+    "new_str": "y",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str이 2회 이상 일치합니다. 더 긴 문자열로 지정하세요"
+  },
+  {
+    "name": "파일 줄 끝 공백",
+    "text": "def f():\n    return 1   \n",
+    "old_str": "    return 1\n",
+    "new_str": "    return 2\n",
+    "updated": "def f():\n    return 2\n",
+    "line": 2,
+    "mode": "whitespace"
+  },
+  {
+    "name": "old_str 줄 끝 공백",
+    "text": "a\nb = 2\nc\n",
+    "old_str": "b = 2  \nc",
+    "new_str": "b = 3\nc",
+    "updated": "a\nb = 3\nc\n",
+    "line": 2,
+    "mode": "whitespace"
+  },
+  {
+    "name": "들여쓰기 한 단계 덜",
+    "text": "class A:\n    def f(self):\n        return 1\n",
+    "old_str": "def f(self):\n    return 1",
+    "new_str": "def f(self):\n    return 2",
+    "updated": "class A:\n    def f(self):\n        return 2\n",
+    "line": 2,
+    "mode": "whitespace"
+  },
+  {
+    "name": "탭과 공백 한 단계",
+    "text": "if x:\n\ty = 1\n\tz = 2\n",
+    "old_str": "    y = 1\n    z = 2",
+    "new_str": "    y = 10\n    z = 2",
+    "updated": "if x:\n\ty = 10\n\tz = 2\n",
+    "line": 2,
+    "mode": "whitespace"
+  },
+  {
+    "name": "탭과 공백 여러 단계는 실패",
+    "text": "if x:\n\tif y:\n\t\tz = 1\n",
+    "old_str": "    if y:\n        z = 1",
+    "new_str": "    if y:\n        z = 2",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str과 일치하는 부분이 없습니다"
+  },
+  {
+    "name": "공백을 무시하면 2곳이면 실패",
+    "text": "  x = 1\n  y = 2\nx = 1\ny = 2\n",
+    "old_str": " x = 1\n y = 2",
+    "new_str": " x = 1\n y = 3",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str과 정확히 같은 곳은 없고, 공백을 무시하면 2곳 이상과 맞습니다. 더 긴 문자열로 지정하세요"
+  },
+  {
+    "name": "빈 new_str은 줄째 지움",
+    "text": "a\n  b  \nc\n",
+    "old_str": "  b\n",
+    "new_str": "",
+    "updated": "a\nc\n",
+    "line": 2,
+    "mode": "whitespace"
+  },
+  {
+    "name": "마지막 줄을 지우면 앞 줄바꿈도",
+    "text": "a\n  b",
+    "old_str": "b  ",
+    "new_str": "",
+    "updated": "a",
+    "line": 2,
+    "mode": "whitespace"
+  },
+  {
+    "name": "new_str 들여쓰기를 맞출 수 없으면 실패",
+    "text": "    a = 1\n",
+    "old_str": "  a = 1 \n",
+    "new_str": "a = 2",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str과 정확히 같은 곳이 없고, 공백을 무시해 맞춘 곳에 new_str의 들여쓰기를 맞출 수 없습니다. 파일의 들여쓰기를 그대로 복사해 다시 지정하세요"
+  },
+  {
+    "name": "빈 줄뿐인 old_str은 실패",
+    "text": "a\n\nb\n",
+    "old_str": " \n",
+    "new_str": "x",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str과 일치하는 부분이 없습니다"
+  },
+  {
+    "name": "들여쓰기 차이가 줄마다 다르면 실패",
+    "text": "a = 1\n\n  b = 2\n",
+    "old_str": "a = 1 \n\nb = 2",
+    "new_str": "a = 1\n\nb = 3",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str과 일치하는 부분이 없습니다"
+  },
+  {
+    "name": "빈 줄을 사이에 둔 줄들",
+    "text": "a = 1\n\nb = 2\n",
+    "old_str": "a = 1 \n\nb = 2",
+    "new_str": "a = 1\n\nb = 3",
+    "updated": "a = 1\n\nb = 3\n",
+    "line": 1,
+    "mode": "whitespace"
+  },
+  {
+    "name": "내용이 다르면 실패",
+    "text": "a = 1\n",
+    "old_str": "a = 2 ",
+    "new_str": "a = 3",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "old_str과 일치하는 부분이 없습니다"
+  }
+]

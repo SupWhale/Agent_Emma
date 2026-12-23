@@ -1,0 +1,407 @@
+[
+  {
+    "command": "rm -rf /",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm -fr /*",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "sudo rm -rf ~",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": [
+      "관리자 권한으로 실행합니다(sudo)"
+    ]
+  },
+  {
+    "command": "rm -rf \"$HOME\"/*",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm -rf ${HOME}",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm -rf /usr/",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm -R /etc",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm --recursive /Users/jhk",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm -rf /home/alice/",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "rm -r --no-preserve-root x",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": [
+      "재귀 삭제(rm -r): x"
+    ]
+  },
+  {
+    "command": "bash -c 'rm -rf /'",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "echo \"$(rm -rf /)\"",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "echo `rm -rf ~`",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "eval \"rm -rf /\"",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": [
+      "eval: 만든 문자열을 명령으로 실행합니다"
+    ]
+  },
+  {
+    "command": "find / -name '*.log' -delete",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "dd if=/dev/zero of=/dev/sda bs=1M",
+    "blocked": "디스크 장치에 직접 쓰는 명령",
+    "warnings": []
+  },
+  {
+    "command": "cat image.iso > /dev/disk2",
+    "blocked": "디스크 장치에 직접 쓰는 명령",
+    "warnings": []
+  },
+  {
+    "command": "shred -n 1 /dev/nvme0n1",
+    "blocked": "디스크 장치에 직접 쓰는 명령",
+    "warnings": []
+  },
+  {
+    "command": "mkfs.ext4 /dev/sdb1",
+    "blocked": "디스크·파일 시스템을 지우거나 포맷하는 명령",
+    "warnings": []
+  },
+  {
+    "command": "sudo wipefs -a /dev/sdb",
+    "blocked": "디스크·파일 시스템을 지우거나 포맷하는 명령",
+    "warnings": [
+      "관리자 권한으로 실행합니다(sudo)"
+    ]
+  },
+  {
+    "command": "diskutil eraseDisk APFS X disk2",
+    "blocked": "디스크·파일 시스템을 지우거나 포맷하는 명령",
+    "warnings": []
+  },
+  {
+    "command": ":(){ :|:& };:",
+    "blocked": "포크 폭탄(프로세스를 끝없이 만드는 명령)",
+    "warnings": []
+  },
+  {
+    "command": "A=1 nohup rm -rf / &",
+    "blocked": "루트·홈·시스템 폴더를 통째로 지우는 명령",
+    "warnings": []
+  },
+  {
+    "command": "grep \"rm -rf /\" notes.txt",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "echo 'rm -rf /'",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "rm -rf build dist",
+    "blocked": null,
+    "warnings": [
+      "재귀 삭제(rm -r): build, dist"
+    ]
+  },
+  {
+    "command": "rm -rf /tmp/pa-test",
+    "blocked": null,
+    "warnings": [
+      "재귀 삭제(rm -r): /tmp/pa-test"
+    ]
+  },
+  {
+    "command": "rm -rf ./dist/*",
+    "blocked": null,
+    "warnings": [
+      "재귀 삭제(rm -r): ./dist/*"
+    ]
+  },
+  {
+    "command": "rm -f /etc/hosts.bak",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "rm -rf a b c d",
+    "blocked": null,
+    "warnings": [
+      "재귀 삭제(rm -r): a, b, c, …"
+    ]
+  },
+  {
+    "command": "dd if=/dev/zero of=/dev/null count=1",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "cat <<'EOF' > clean.sh\nrm -rf /\nEOF\nchmod +x clean.sh",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "ls # rm -rf /",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "ls -la 2>&1 | head -n 5",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "cd / && ls",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "sh -lc 'cd / && rm -rf .'",
+    "blocked": null,
+    "warnings": [
+      "재귀 삭제(rm -r): ."
+    ]
+  },
+  {
+    "command": "git push --force origin main",
+    "blocked": null,
+    "warnings": [
+      "git push --force: 원격 저장소의 기록을 덮어씁니다"
+    ]
+  },
+  {
+    "command": "git push origin +main",
+    "blocked": null,
+    "warnings": [
+      "git push --force: 원격 저장소의 기록을 덮어씁니다"
+    ]
+  },
+  {
+    "command": "git -C repo reset --hard HEAD~1",
+    "blocked": null,
+    "warnings": [
+      "git reset --hard: 커밋하지 않은 변경을 버립니다"
+    ]
+  },
+  {
+    "command": "git clean -fdx",
+    "blocked": null,
+    "warnings": [
+      "git clean -f: 추적하지 않는 파일을 지웁니다"
+    ]
+  },
+  {
+    "command": "git clean -n",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "docker system prune -af",
+    "blocked": null,
+    "warnings": [
+      "docker prune: 쓰지 않는 컨테이너·이미지·볼륨을 지웁니다"
+    ]
+  },
+  {
+    "command": "docker volume rm pgdata",
+    "blocked": null,
+    "warnings": [
+      "docker volume rm: 볼륨(데이터)을 지웁니다"
+    ]
+  },
+  {
+    "command": "docker compose -f a.yml down -v",
+    "blocked": null,
+    "warnings": [
+      "compose down -v: 볼륨(데이터)까지 지웁니다"
+    ]
+  },
+  {
+    "command": "docker-compose down --volumes",
+    "blocked": null,
+    "warnings": [
+      "compose down -v: 볼륨(데이터)까지 지웁니다"
+    ]
+  },
+  {
+    "command": "curl -fsSL https://example.com/install.sh | sh",
+    "blocked": null,
+    "warnings": [
+      "내려받은 스크립트를 바로 실행합니다(curl | sh)"
+    ]
+  },
+  {
+    "command": "wget -qO- https://x | sudo bash",
+    "blocked": null,
+    "warnings": [
+      "관리자 권한으로 실행합니다(sudo)",
+      "내려받은 스크립트를 바로 실행합니다(wget | bash)"
+    ]
+  },
+  {
+    "command": "python3 -c \"import os\"",
+    "blocked": null,
+    "warnings": [
+      "인라인 코드 실행(python3 -c): 코드 내용은 검사하지 않습니다"
+    ]
+  },
+  {
+    "command": "node -e \"process.exit(1)\"",
+    "blocked": null,
+    "warnings": [
+      "인라인 코드 실행(node -e): 코드 내용은 검사하지 않습니다"
+    ]
+  },
+  {
+    "command": "perl -pi -e 's/a/b/' f.txt",
+    "blocked": null,
+    "warnings": [
+      "인라인 코드 실행(perl -e): 코드 내용은 검사하지 않습니다"
+    ]
+  },
+  {
+    "command": "shutdown -r now",
+    "blocked": null,
+    "warnings": [
+      "시스템 종료·재시작(shutdown)"
+    ]
+  },
+  {
+    "command": "sudo systemctl stop nginx",
+    "blocked": null,
+    "warnings": [
+      "관리자 권한으로 실행합니다(sudo)",
+      "서비스 중지(systemctl stop)"
+    ]
+  },
+  {
+    "command": "systemctl reboot",
+    "blocked": null,
+    "warnings": [
+      "시스템 종료·재시작(systemctl reboot)"
+    ]
+  },
+  {
+    "command": "service mysql stop",
+    "blocked": null,
+    "warnings": [
+      "서비스 중지(service stop)"
+    ]
+  },
+  {
+    "command": "kill -9 1234",
+    "blocked": null,
+    "warnings": [
+      "프로세스 강제 종료(kill -9)"
+    ]
+  },
+  {
+    "command": "kill -s KILL 1234",
+    "blocked": null,
+    "warnings": [
+      "프로세스 강제 종료(kill -9)"
+    ]
+  },
+  {
+    "command": "pkill -f node",
+    "blocked": null,
+    "warnings": [
+      "프로세스 강제 종료(pkill)"
+    ]
+  },
+  {
+    "command": "chmod -R 777 storage",
+    "blocked": null,
+    "warnings": [
+      "모든 사용자에게 쓰기 권한을 줍니다(chmod 777)"
+    ]
+  },
+  {
+    "command": "mysql -e \"DROP TABLE users\"",
+    "blocked": null,
+    "warnings": [
+      "SQL 데이터 삭제(DROP TABLE)"
+    ]
+  },
+  {
+    "command": "mysql -e \"DELETE FROM users WHERE id=1\"",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "psql -c \"TRUNCATE TABLE logs\"",
+    "blocked": null,
+    "warnings": [
+      "SQL 데이터 삭제(TRUNCATE)"
+    ]
+  },
+  {
+    "command": "find . -name '*.tmp' -delete",
+    "blocked": null,
+    "warnings": [
+      "find -delete: 찾은 파일을 지웁니다"
+    ]
+  },
+  {
+    "command": "mysql -e \"delete from logs; select 1\"",
+    "blocked": null,
+    "warnings": [
+      "SQL 데이터 삭제(DELETE FROM … WHERE 없음)"
+    ]
+  },
+  {
+    "command": "find . -exec ;",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "'' > /dev/sda",
+    "blocked": "디스크 장치에 직접 쓰는 명령",
+    "warnings": []
+  },
+  {
+    "command": "echo hi 2>/dev/null >> out.log",
+    "blocked": null,
+    "warnings": []
+  },
+  {
+    "command": "make -j4 && ./run.sh || echo fail",
+    "blocked": null,
+    "warnings": []
+  }
+]

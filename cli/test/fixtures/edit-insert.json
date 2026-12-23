@@ -1,0 +1,133 @@
+[
+  {
+    "name": "기준 줄 다음에 넣음",
+    "text": "a\nb\nc\n",
+    "insert_after": "b",
+    "new_str": "x",
+    "updated": "a\nb\nx\nc\n",
+    "line": 3,
+    "mode": "exact"
+  },
+  {
+    "name": "기준 줄 앞에 넣음",
+    "text": "a\nb\nc\n",
+    "insert_before": "b",
+    "new_str": "x",
+    "updated": "a\nx\nb\nc\n",
+    "line": 2,
+    "mode": "exact"
+  },
+  {
+    "name": "줄의 일부만 기준으로 줘도 그 줄 다음",
+    "text": "foo(1);\nbar(2);\n",
+    "insert_after": "foo(",
+    "new_str": "baz(3);",
+    "updated": "foo(1);\nbaz(3);\nbar(2);\n",
+    "line": 2,
+    "mode": "exact"
+  },
+  {
+    "name": "줄 중간부터 기준이어도 그 줄 앞",
+    "text": "alpha\nbeta gamma\n",
+    "insert_before": "gamma",
+    "new_str": "new",
+    "updated": "alpha\nnew\nbeta gamma\n",
+    "line": 2,
+    "mode": "exact"
+  },
+  {
+    "name": "줄바꿈 없이 끝나는 파일의 마지막 줄 다음",
+    "text": "a\nb",
+    "insert_after": "b",
+    "new_str": "c",
+    "updated": "a\nb\nc",
+    "line": 3,
+    "mode": "exact"
+  },
+  {
+    "name": "첫 줄 앞에 여러 줄",
+    "text": "a\nb\n",
+    "insert_before": "a",
+    "new_str": "x\ny",
+    "updated": "x\ny\na\nb\n",
+    "line": 1,
+    "mode": "exact"
+  },
+  {
+    "name": "new_str 앞의 줄바꿈 하나는 무시",
+    "text": "a\nb\n",
+    "insert_after": "a",
+    "new_str": "\nx",
+    "updated": "a\nx\nb\n",
+    "line": 2,
+    "mode": "exact"
+  },
+  {
+    "name": "기준 끝의 줄바꿈은 그 줄로 봄",
+    "text": "a\nb\n",
+    "insert_after": "a\n",
+    "new_str": "x\n",
+    "updated": "a\nx\nb\n",
+    "line": 2,
+    "mode": "exact"
+  },
+  {
+    "name": "여러 줄 기준이면 마지막 줄 다음",
+    "text": "if x:\n    y()\nz()\n",
+    "insert_after": "if x:\n    y()",
+    "new_str": "    w()",
+    "updated": "if x:\n    y()\n    w()\nz()\n",
+    "line": 3,
+    "mode": "exact"
+  },
+  {
+    "name": "기준이 공백만 다르면 맞추고 경고",
+    "text": "def f():\n    return 1   \n",
+    "insert_after": "return 1\n",
+    "new_str": "    pass",
+    "updated": "def f():\n    return 1   \n    pass\n",
+    "line": 3,
+    "mode": "whitespace",
+    "warning": "insert_after와 정확히 같은 곳이 없어 공백·들여쓰기 차이를 무시하고 2번째 줄에 맞췄습니다. diff를 확인하세요"
+  },
+  {
+    "name": "기준이 2곳이면 실패",
+    "text": "x\nx\n",
+    "insert_after": "x",
+    "new_str": "y",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "insert_after가 2회 이상 일치합니다. 더 긴 문자열로 지정하세요"
+  },
+  {
+    "name": "기준이 없으면 실패",
+    "text": "a\n",
+    "insert_before": "zzz",
+    "new_str": "y",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "insert_before와 일치하는 부분이 없습니다"
+  },
+  {
+    "name": "공백을 무시하면 2곳이면 실패",
+    "text": "\tx = 1\n  x = 1\n",
+    "insert_before": "    x = 1",
+    "new_str": "y",
+    "error": "EDIT_MATCH_ERROR",
+    "message": "insert_before와 정확히 같은 곳은 없고, 공백을 무시하면 2곳 이상과 맞습니다. 더 긴 문자열로 지정하세요"
+  },
+  {
+    "name": "넣을 줄이 비면 실패",
+    "text": "a\n",
+    "insert_after": "a",
+    "new_str": "\n",
+    "error": "INVALID_ARGUMENTS",
+    "message": "넣을 줄(new_str)이 비어 있습니다"
+  },
+  {
+    "name": "기준이 공백뿐이면 실패",
+    "text": "a\n  \n",
+    "insert_after": "  ",
+    "new_str": "y",
+    "error": "INVALID_ARGUMENTS",
+    "message": "insert_after에는 기준이 될 줄의 내용을 주세요(비어 있거나 공백뿐입니다)"
+  }
+]

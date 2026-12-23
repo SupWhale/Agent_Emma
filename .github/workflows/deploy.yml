@@ -1,0 +1,188 @@
+name: Deploy (production)
+
+on:
+  push:
+    branches: [production]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Test
+        working-directory: app
+        run: ./gradlew test --no-daemon
+
+      # 실패하면 테스트 보고서(앱 로그 포함)를 내려받을 수 있게 남긴다 (Actions 실행 화면의 Artifacts)
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/test/
+            app/build/test-results/test/
+          retention-days: 7
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          # 복사 과정에서 섞인 CR(\r) 제거
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::DEPLOY_SSH_KEY가 올바른 개인키가 아닙니다. -----BEGIN OPENSSH PRIVATE KEY----- 부터 -----END OPENSSH PRIVATE KEY----- 까지 전체를 넣었는지 확인하세요."
+            exit 1
+          fi
+
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "bash -s -- $GITHUB_SHA" < scripts/deploy.sh
+
+  # 데스크톱 앱은 앱·CLI가 바뀐 배포에서만 빌드한다 (Windows 실행기는 사용 시간이 더 듦, docs/design/desktop-app-design.md 3.3)
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      desktop: ${{ steps.diff.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # 처음 push(before가 0)이거나 이전 커밋을 찾을 수 없으면 바뀐 것으로 본다
+          desktop=true
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- desktop cli/src cli/package.json; then desktop=false; fi
+          fi
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install
+        working-directory: desktop
+        run: npm ci
+
+      - name: Test
+        working-directory: desktop
+        run: npm test
+
+      # 버전 = 0.1.<run_number>: 계속 커지므로 업데이트가 늘 "더 높은 버전"이 된다 (package.json은 고치지 않음)
+      - name: Build installer
+        working-directory: desktop
+        run: npm run dist -- "-c.extraMetadata.version=0.1.${{ github.run_number }}"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: desktop
+          path: |
+            desktop/release/Emma-Setup-*.exe
+            desktop/release/Emma-Setup-*.exe.blockmap
+            desktop/release/latest.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  # 서버 배포가 성공했을 때만 올린다(앱과 서버가 같은 커밋). 앱 빌드가 실패해도 서버 배포는 그대로이고 앱은 이전 버전으로 남는다
+  publish-desktop:
+    needs: [deploy, desktop]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop
+          path: release
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+      # 설치 파일 → 고정 주소 복사본(Emma-Setup.exe) → 마지막에 latest.yml. 새 latest.yml을 본 앱은 늘 새 설치 파일을 받는다.
+      # 최근 3개 버전만 남긴다
+      - name: Publish
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        working-directory: release
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version: *//p' latest.yml | head -n 1)"
+          EXE="Emma-Setup-${VERSION}.exe"
+          test -f "$EXE" && test -f "$EXE.blockmap"
+          DIR=/opt/personal-agent/dist/app
+          REMOTE="$DEPLOY_USER@$DEPLOY_HOST"
+          OPTS=(-i ~/.ssh/deploy_key -o BatchMode=yes)
+          ssh "${OPTS[@]}" "$REMOTE" "mkdir -p $DIR"
+          scp "${OPTS[@]}" "$EXE" "$EXE.blockmap" "$REMOTE:$DIR/"
+          scp "${OPTS[@]}" latest.yml "$REMOTE:$DIR/latest.yml.new"
+          ssh "${OPTS[@]}" "$REMOTE" "set -e; cd $DIR; cp -f '$EXE' Emma-Setup.exe.new; mv -f Emma-Setup.exe.new Emma-Setup.exe; mv -f latest.yml.new latest.yml; ls -1t Emma-Setup-*.exe | tail -n +4 | while read -r f; do rm -f \"\$f\" \"\$f.blockmap\"; done"
+          echo "published $EXE"

@@ -1,0 +1,23 @@
+# Windows 설치 파일 (docs/design/desktop-app-design.md 4.5, 3.1).
+# 버전은 Actions가 -c.extraMetadata.version=0.1.<run_number>로 넣는다(package.json은 0.1.0 그대로).
+appId: com.personalagent.emma
+productName: Emma
+directories:
+  output: release
+  buildResources: build
+files:
+  - app/**/*
+  - package.json
+win:
+  target: nsis
+  icon: build/icon.png
+nsis:
+  # 관리자 권한 없이 %LOCALAPPDATA%\Programs\Emma에 설치, 시작 메뉴·바탕 화면 바로 가기
+  oneClick: true
+  perMachine: false
+  artifactName: Emma-Setup-${version}.${ext}
+  shortcutName: Emma
+# latest.yml(새 버전·파일 이름·sha512)을 만들기 위한 설정. 실제로 받는 주소는 앱이 로그인한 서버의 /app/이다(main.js의 setFeedURL)
+publish:
+  provider: generic
+  url: http://localhost/app/

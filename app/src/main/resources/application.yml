@@ -1,0 +1,162 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: personal-agent
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:mysql}:3306/${MYSQL_DATABASE:agent}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=Asia/Seoul
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: 6379
+  # 모델은 agent.models 설정으로 직접 생성하므로 Spring AI 모델 자동 구성을 끈다
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    # 다른 AI 에이전트가 MCP 클라이언트로 접속해 작업을 맡기는 서버 (/mcp, Stateless)
+    mcp:
+      server:
+        name: personal-agent
+        version: 0.1.0
+        protocol: STATELESS
+        type: SYNC
+        instructions: "개인 서버의 AI 에이전트(엠마)에게 작업을 맡깁니다. run_task로 요청하고, status가 running이나 queued이면 get_task로 결과를 확인하세요. waiting_approval이면 pending_approval의 도구·인자·diff·warnings를 확인하고 respond_approval로 승인 또는 거절하세요(respond_approval은 다음 승인 요청이나 작업 끝까지 기다렸다가 상태를 돌려줌). 고쳐서 다시 하게 하려면 거절하면서 retry: true와 reason을 주세요. 여러 번 쓸 명령·경로는 run_task의 approve_commands·approve_paths로 미리 승인하면 왕복이 줄고, since에 직전 응답의 cursor를 넣으면 응답이 짧아집니다. running이 오래 계속되면 progress.updated_at이 갱신되는지로 진행 여부를 판단하세요(갱신되면 기다리고, 몇 분 넘게 그대로면 cancel_task를 고려). 사용자 PC의 프로젝트에서 작업하게 하려면 list_clients로 연결된 PC를 확인하고 run_task의 client에 name을 넣으세요. 같은 파일을 동시에 고치지 않도록, 맡긴 작업이 끝난 뒤 그 파일을 수정하세요. 실행할 명령이 이미 정해진 일은 instruction 대신 commands로 주면 서버가 모델 없이 순서대로 실행하고 명령마다 exit_code와 출력 끝부분(output_tail_lines)을 돌려줍니다. 엠마는 약 70자/초로 쓰므로 출력 전체를 결과에 옮겨 적게 하지 말고, 끝을 알리는 줄이 있으면 stop_when으로 끝내세요. 최종 보고는 tool_calls(cmd·exit_code·approval)와 대조해 검증하세요(ok는 도구 오류 여부, 명령 성공은 exit_code)."
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+        streamable-http:
+          mcp-endpoint: /mcp
+
+agent:
+  orchestrator-id: ${ORCHESTRATOR_ID:orch-1}
+  agent-id: main
+  auth:
+    user-id: ${AGENT_USER_ID:owner}
+    # 기본값을 빈 문자열로 두어 환경 변수 누락 시 검증(@NotBlank)으로 시작을 실패시킨다
+    token: ${AGENT_ACCESS_TOKEN:}
+  default-model: local
+  models:
+    - name: local
+      base-url: ${LLAMA_BASE_URL:http://llama:8080}
+      model: ${LLAMA_MODEL:gemma-4-26b-a4b}
+      # 샘플링 기본값은 모델 배포처(Gemma 4) 권장값. .env로 조정 (도구 작업 안정성 비교 등)
+      temperature: ${LLAMA_TEMPERATURE:1.0}
+      top-p: ${LLAMA_TOP_P:0.95}
+      top-k: ${LLAMA_TOP_K:64}
+      # llama-server의 -c와 같은 값 (docker-compose가 같은 LLAMA_CTX_SIZE를 사용)
+      context-size: ${LLAMA_CTX_SIZE:32768}
+      # true면 응답을 스트리밍으로 받아 진행 상황·답변을 실시간으로 보여 준다 (docs/design/model-streaming-design.md)
+      stream: ${LLAMA_STREAM:false}
+      # 응답 1건의 최대 토큰. context-size × (1 - history.budget-ratio) 이하 (32k면 13107)
+      max-output-tokens: ${LLAMA_MAX_OUTPUT_TOKENS:8192}
+  prompts:
+    main: classpath:prompts/main-system.md
+    cli: classpath:prompts/main-cli.md
+    mcp: classpath:prompts/main-mcp.md
+    mcp-host: classpath:prompts/main-mcp-host.md
+  loop:
+    max-steps: 10
+    # 웹·CLI 요청 1건 전체 (승인 대기 제외). Gemma가 큰 파일을 쓰면 한 번에 몇 분이라 MCP 작업(30m)과 같게
+    request-timeout: 30m
+  model-call:
+    max-retries: 2
+    backoff: 1s
+    # 비스트리밍(stream: false): 모델 응답 하나를 기다리는 시간. 약 22 tok/s 기준 300초면 6천 토큰 남짓
+    read-timeout: ${MODEL_READ_TIMEOUT:300s}
+    # 스트리밍(stream: true): 청크 사이 최대 간격 (첫 청크 전 프롬프트 처리 포함). 응답 전체 시간은 제한하지 않음
+    idle-timeout: ${MODEL_IDLE_TIMEOUT:180s}
+    # 동시에 보내는 모델 호출 수 (llama-server --parallel과 같게). 나머지는 앱 안에서 기다린다
+    max-concurrent: ${MODEL_MAX_CONCURRENT:1}
+  history:
+    max-messages: 100
+    budget-ratio: 0.6
+    trim-target-ratio: 0.45
+  approval:
+    timeout: 60s
+  # MCP 서버(/mcp)로 받은 작업. 토큰이 비어 있으면 /mcp 요청을 모두 거부한다
+  mcp:
+    token: ${MCP_ACCESS_TOKEN:}
+    allowed-origins: []          # Origin 헤더가 있는 요청은 이 목록에 있을 때만 허용
+    approval-mode: caller        # caller: 호출한 에이전트가 승인 / deny: 위험 도구 전부 거절
+    auto-approve-tools: []       # 승인 없이 실행할 위험 도구 (예: [file_write])
+    approval-timeout: 10m        # 승인 대기 최대 시간. 지나면 거절
+    task-timeout: 30m            # 작업 전체 제한 시간 (승인 대기 포함)
+    max-steps: 20                # MCP 작업의 기본 반복 한도(모델 호출 단계). run_task의 max_steps로 바꿈
+    max-steps-limit: 50          # run_task의 max_steps 상한
+    read-only-auto-approve: true # 작업 호스트가 읽기 전용으로 판정한 셸 명령은 승인 없이 (run_task approve_read_only가 켜져 있을 때)
+    max-concurrent-tasks: 1
+    max-queued-tasks: 10
+    default-wait: 50s            # run_task·get_task·respond_approval이 결과를 기다리는 기본 시간
+    max-wait: 55s
+    task-ttl: 24h                # 끝난 작업 결과 보관 기간
+  session:
+    ttl: 30m
+  worker-call:
+    ttl-after-finish: 24h
+  tools:
+    max-output-chars: 8000
+    workspace-root: /workspace
+    file:
+      timeout: 10s
+      max-read-bytes: 1048576
+    ssh:
+      timeout: 60s
+      known-hosts: /run/secrets/ssh/known_hosts
+      hosts:
+        home-server:
+          hostname: ${SSH_HOME_HOST:192.168.0.10}
+          port: 22
+          username: ${SSH_HOME_USER:ubuntu}
+          private-key: /run/secrets/ssh/id_ed25519
+  client-tools:
+    response-grace: 10s
+    approval-timeout: 5m
+    file-timeout: 15s
+    search-timeout: 30s
+    shell-timeout: 120s          # shell_exec 기본 제한 시간 (timeout_sec를 주지 않을 때)
+    shell-max-timeout: 20m       # shell_exec의 timeout_sec로 늘릴 수 있는 최대 시간
+  # Map 키에 '_'가 있으면 Spring 바인딩 시 제거되므로 대괄호 표기를 사용한다
+  workers:
+    "[worker_file]":
+      description: "여러 단계의 파일 탐색·읽기·수정 작업을 위임받아 수행하는 하위 에이전트"
+      system-prompt: classpath:prompts/worker-file.md
+      tools: [file_list, file_read, file_write, file_edit]
+      max-steps: 15
+      timeout: 3m
+    "[worker_server]":
+      description: "원격 서버 점검·조작 작업을 위임받아 수행하는 하위 에이전트"
+      system-prompt: classpath:prompts/worker-server.md
+      tools: [ssh_exec, file_read]
+      max-steps: 10
+      timeout: 5m
+
+# LOG_FILE을 주면 콘솔과 함께 파일에도 남긴다 (docker-compose: /logs/app.log → 서버의 ./logs).
+# 컨테이너를 새로 만들면(배포) docker logs는 사라지므로, 지난 로그는 이 파일로 본다.
+logging:
+  file:
+    name: ${LOG_FILE:}
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB       # 넘으면 app.log.<날짜>.<번호>.gz로 압축해 넘김
+      max-history: 14           # 14일 지난 파일은 지움
+      total-size-cap: 1GB       # 지난 파일 전체 상한

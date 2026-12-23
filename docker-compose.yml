@@ -1,0 +1,90 @@
+services:
+  web:
+    image: nginx:1.27
+    restart: unless-stopped
+    ports:
+      # LAN에는 열지 않는다: 서버 Tailscale IP(.env의 WEB_BIND_ADDRESS)와 서버 내부 점검용 127.0.0.1에만 바인딩
+      - "127.0.0.1:8088:80"
+      - "${WEB_BIND_ADDRESS:?.env에 WEB_BIND_ADDRESS(서버 Tailscale IP, tailscale ip -4 결과)를 설정하세요}:8088:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # PC의 pa가 받아 가는 CLI 묶음 (scripts/pack-cli.sh가 만듦, /cli/)
+      - ./dist/cli:/usr/share/nginx/cli:ro
+      # 데스크톱 앱 설치 파일·자동 업데이트 (Actions의 publish-desktop이 올림, /app/)
+      - ./dist/app:/usr/share/nginx/app:ro
+    depends_on:
+      - app
+
+  app:
+    build: ./app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+      LLAMA_BASE_URL: http://llama:8080
+      # 배포로 컨테이너를 새로 만들어도 로그가 남도록 서버 디스크(./logs)에도 쓴다 (14일·1GB까지)
+      LOG_FILE: /logs/app.log
+    volumes:
+      - ./workspace:/workspace
+      - ./secrets/ssh:/run/secrets/ssh:ro
+      - ./logs:/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      llama:
+        condition: service_started
+
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    restart: unless-stopped
+    command: >
+      -m /models/${LLAMA_MODEL_FILE}
+      --alias ${LLAMA_MODEL}
+      -ngl 99 --tensor-split 2,1 -ot "exps=CPU"
+      --jinja -c ${LLAMA_CTX_SIZE:-32768} --parallel 1
+      --host 0.0.0.0 --port 8080
+      ${LLAMA_EXTRA_ARGS:-}
+    volumes:
+      - ./models:/models:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  redis:
+    image: redis:7.4
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Seoul
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  redis-data:
+  mysql-data:

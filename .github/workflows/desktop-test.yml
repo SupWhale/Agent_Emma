@@ -1,0 +1,40 @@
+name: Desktop test
+
+# 데스크톱 앱 시험 (docs/design/desktop-app-design.md 3.4). 앱은 cli/src를 복사해 쓰므로 CLI가 바뀌어도 돈다.
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'cli/src/**', 'cli/package.json', '.github/workflows/desktop-test.yml']
+  pull_request:
+    paths: ['desktop/**', 'cli/src/**', 'cli/package.json', '.github/workflows/desktop-test.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      # 시험은 Electron 없이(node --test) 돌므로 Electron 실행 파일은 받지 않는다
+      - name: Install
+        working-directory: desktop
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Test
+        working-directory: desktop
+        run: npm test

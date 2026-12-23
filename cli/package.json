@@ -1,0 +1,21 @@
+{
+  "name": "personal-agent-cli",
+  "version": "0.1.0",
+  "description": "Personal Agent CLI: 서버 모델로 현재 디렉터리에서 작업하는 터미널 에이전트",
+  "type": "module",
+  "bin": {
+    "pa": "bin/pa.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code-Agent Emma</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d4ed8'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='url(%23g)' transform='skewX(-8) translate(4 0)'/%3E%3Cpath d='M12 11 L8 16 L12 21 M20 11 L24 16 L20 21' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1 class="logo" aria-label="Code-Agent Emma">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1d4ed8"/>
+            <stop offset="1" stop-color="#38bdf8"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#logo-grad)"/>
+        <path d="M12 11 L8 16 L12 21 M20 11 L24 16 L20 21" fill="none" stroke="#fff"
+              stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">Code-Agent <span class="logo-name">Emma</span></span>
+    </h1>
+    <form id="connect-form" class="row">
+      <input id="token" type="password" placeholder="액세스 토큰" autocomplete="current-password">
+      <button id="connect-btn" type="submit">연결</button>
+    </form>
+    <span id="conn-state" class="pill">연결 안 됨</span>
+  </header>
+
+  <section class="bar session-bar">
+    <button id="new-chat-btn" type="button" disabled>새 대화</button>
+    <button id="list-btn" type="button" class="secondary" disabled>대화 목록</button>
+    <span id="session-info" class="muted"></span>
+  </section>
+
+  <section id="chat-list-panel" class="chat-list-panel" hidden>
+    <div class="chat-list-head">최근 대화 <span class="muted">(누르면 이어서 대화)</span></div>
+    <ul id="chat-list" class="chat-list"></ul>
+  </section>
+
+  <main id="messages" aria-live="polite"></main>
+
+  <footer>
+    <div id="status" class="status"></div>
+    <form id="send-form" class="row">
+      <textarea id="input" rows="2" placeholder="메시지 입력 (Enter 전송, Shift+Enter 줄바꿈)" disabled></textarea>
+      <button id="send-btn" type="submit" disabled>전송</button>
+    </form>
+  </footer>
+
+  <dialog id="approval">
+    <h2>도구 실행 승인</h2>
+    <p>도구: <strong id="approval-tool"></strong></p>
+    <pre id="approval-args"></pre>
+    <ul id="approval-warnings" class="approval-warnings" hidden></ul>
+    <p class="muted"><span id="approval-remaining"></span>초 후 자동 거절</p>
+    <div class="row end">
+      <button id="reject-btn" type="button" class="secondary">거절</button>
+      <button id="approve-btn" type="button">승인</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
